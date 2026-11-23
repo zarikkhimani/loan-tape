@@ -19,6 +19,28 @@ The **Packs folder** location is selectable/copyable. Add or edit the four JSON 
 
 Loading and saving run in the background. Closing the dialog waits for an active operation; exiting Loan Tape also waits for it. Invalid packs, duplicate IDs, missing sources, damaged snapshots, and invalid profile files remain visible. A failed profile load clears the previous view instead of presenting it as the new profile.
 
+## Map a loan servicing tape
+
+1. On **Files**, open **Dictionary packs**. Use the `default` profile. If another profile is loaded, select `default` and choose **Load / refresh**. Select **Loan servicing field definitions** (`loan.servicing`) and choose **Activate pack**. Repeat for **Loan date field definitions** (`loan.dates`). When both packs show **Active**, choose **Close**.
+2. On **Files**, choose **Add file** and select the `.xlsx` or `.xlsm` tape. Select the saved file and choose **Open file**. Choose the worksheet, confirm the full table range and header row, name the data set, and choose **Save data set**.
+3. Click a column heading and choose **Define column** for that letter, such as **Define column B**. Under **Meaning from the active dictionary**, select the field ID that matches the servicer's documented meaning. The table below uses synthetic source headers. [Loan servicing field definitions](SERVICING_FIELDS.md)
+4. Match **Source representation** to the tape. For money, enter the three-letter **Currency** and the **Source units** at the reported scale, for example `USD` and `thousands of dollars`. For days past due, confirm `days`. For either date, choose the source's **Accepted text date format**, such as `YYYY-MM-DD`. For a two-digit year, enter the first year of the accepted window in **Two-digit year window starts**.
+5. Choose **Save definition**, then **Close**. Repeat for each confirmed column. To verify a mapping, reopen **Define column** on that heading during the same session. Normal **Exit** clears the column mappings and retains the active pack selections.
+
+| Example source header | Dictionary field to select |
+| --- | --- |
+| Facility commitment | `loan.servicing:commitment_amount` |
+| Loan principal outstanding | `loan.servicing:outstanding_principal` |
+| As-of date | `loan.dates:reporting_date` |
+| Days past due | `loan.servicing:days_past_due` |
+| Servicer status code (for example, `07` supplied as text) | `loan.servicing:servicing_status` |
+| Gross principal charged off this event | `loan.servicing:charge_off_amount` |
+| Charge-off effective date | `loan.servicing:charge_off_date` |
+
+**Repeated facility commitment.** The servicer reports in USD thousands. Two loan rows for facility F-17 each show `5,000` in **Facility commitment**. Their confirmed whole-loan balances in **Loan principal outstanding** are `1,200` and `800`. Map the first column to `loan.servicing:commitment_amount` and enter `Whole facility commitment repeated on each loan row` in **Rule notes**. Map the second column to `loan.servicing:outstanding_principal`. These rows describe one $5 million commitment and $2 million outstanding. If the analysis needs an individual commitment for each loan, leave the facility commitment column unmapped for that purpose.
+
+**Cumulative charge-offs beside a latest date.** A tape in USD thousands shows `150` in **Cumulative principal charged off** beside `2026-09-30` in **Latest charge-off date**. Leave the cumulative amount unmapped. Map the date to `loan.servicing:charge_off_date` only if the servicer identifies it as the effective date of a specific principal charge-off. If the source identifies only a posting date, leave that column unmapped too. If a separate column reports `40` of gross principal charged off for the same loan and event, map that column to `loan.servicing:charge_off_amount`.
+
 ## Create and edit inside the app
 
 - **New pack** starts an empty local dictionary. Fill in its ID, name, version, description, and asset classes, then add fields.

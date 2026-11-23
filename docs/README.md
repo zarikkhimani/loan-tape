@@ -24,6 +24,7 @@ distinguishes current behavior from planned work.
 | --- | --- |
 | Know what works today and what is planned | [Product scope](PRODUCT.md) and [Roadmap](ROADMAP.md) |
 | Understand date meanings and parsing choices | [Date fields](DATE_FIELDS.md) and [Date parsing](DATES.md) |
+| Identify commitment, outstanding principal, delinquency, and charge-off fields | [Loan servicing field definitions](SERVICING_FIELDS.md) |
 | Understand holiday coverage and calendar flags | [SIFMA calendar guidance](../src/loan_tape/guidance/SIFMA_CALENDAR.md) |
 | Understand the Python rate parser and its limits | [Rate fields and parsing](RATES.md) |
 | Understand source preservation and data meaning | [Data contracts](DATA_CONTRACTS.md) |

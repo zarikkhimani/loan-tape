@@ -1,0 +1,8 @@
+{
+  "format_version": 1,
+  "id": "loan.servicing",
+  "version": "1.0.0",
+  "name": "Loan servicing field definitions",
+  "description": "Project-authored definitions for loan commitments, outstanding principal, days past due, servicing status and individual principal charge-offs. Use loan.dates:reporting_date for the report's as-of date.",
+  "asset_classes": ["loans"]
+}
