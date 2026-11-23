@@ -33,9 +33,9 @@ This checklist does not include a PyPI publication, production approval, or supp
   file from the latest tree does not remove earlier copies. If private material was
   committed, stop publication and obtain an owner-approved remediation plan; do not
   rewrite published history automatically.
-- When updating uv, reconcile `.uv-version`, `tool.uv.required-version`, and the
-  `uv_build` requirement together. Verify any reported Dependabot tool-version
-  mismatch against its updater log, then revalidate the local setup.
+- When updating uv, set `.uv-version` and the exact `uv_build` pin to the same release.
+  Use that release as the floor of the compatible patch range in `tool.uv.required-version`.
+  Check the scheduled Dependabot job's bundled uv against the range and revalidate setup.
 
 ## Validate locally
 

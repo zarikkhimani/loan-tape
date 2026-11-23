@@ -2,10 +2,12 @@
 
 ## Unreleased
 
-- Updated the project-local uv tool and uv_build backend to 0.13.4 for the
-  eMudhra/emSign certificate incident. Setup now upgrades its own pip to 26.2.2
+- Updated the project-local uv tool and uv_build backend to 0.13.7, retaining the
+  eMudhra/emSign certificate fix from 0.13.4. Setup now upgrades its own pip to 26.2.2
   using a reviewed, SHA-256-pinned wheel before any package-index download,
   including when Python seeds an older pip in a fresh tools environment.
+- Dependabot can use later uv 0.13.x patches and skips routine BTrees updates
+  while the borrower matcher uses 6.4.
 - Fixed recipe-step timer cleanup when an approval advances to the next review
   window, preventing callbacks from being cleaned up against a destroyed dialog.
 

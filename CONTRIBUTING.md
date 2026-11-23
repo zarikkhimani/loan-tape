@@ -5,7 +5,8 @@ Start with Python 3.12 and the setup commands in [README.md](README.md). Setup i
 Rerun `setup.bat` (or `python3.12 scripts/setup.py`) to update an existing checkout's
 tools. Setup first installs pip 26.2.2 in `.tools/` from a direct wheel URL with a
 reviewed SHA-256 hash, without index lookups or dependency downloads. Only after
-that succeeds does it install uv 0.13.4 and sync the locked application environment.
+that succeeds does it install the exact uv release in `.uv-version` and sync the
+locked application environment.
 This also repairs the older pip seeded by Python when `.tools/` is first created.
 The pins address the [eMudhra/emSign certificate incident](https://discuss.python.org/t/109576);
 the first download's hash is checked even if the old pip still trusts the affected
@@ -103,14 +104,21 @@ Runtime dependencies belong in `[project.dependencies]`; development tools belon
 
 Add CSV and Excel dependencies only when implementing their milestones. PDF extraction and conversion functionality already exists separately and will be integrated in a later phase. Until that integration is requested, keep PDF/OCR parsers, engines, and model dependencies outside the current scope. The bundled research recommendations are candidates to verify, not an installation checklist.
 
-The prepared Dependabot configuration uses the [uv ecosystem](https://docs.astral.sh/uv/guides/integration/dependabot/)
-for the manifest/lockfile and separately checks GitHub Actions weekly. It does not
-auto-merge updates. uv/uv_build upgrades are manual so `.uv-version`, the required uv
-version, and the build-backend pin remain aligned. Review those pins during release
-preparation even when no update proposal appears. If the updater reports
-`tool_version_not_supported`, review the supported version in that run's log,
-update all three pins together, and rerun local validation. Hosted update behavior
-is unverified until the configuration is pushed and GitHub processes it.
+Dependabot checks the uv manifest, lockfile, and GitHub Actions weekly. Maintainers
+review each update before merging. Setup and CI install the exact uv release in
+`.uv-version`. Pin `uv_build` to that release and
+set `tool.uv.required-version` to `~=X.Y.Z` using the same three-part version.
+This lets Dependabot use its bundled uv at that patch level or later in the same
+minor series. If a scheduled job reports `tool_version_not_supported`, check the
+uv version in the job log before updating the pins and running setup and checks.
+Confirm the fix in the first scheduled run after it reaches the default branch.
+[uv with Dependabot](https://docs.astral.sh/uv/guides/integration/dependabot/)
+
+Review BTrees together with the optional borrower matcher. Dedupe 3.0.3 calls
+`IFBucket.byValue`, which BTrees 6.5 removed. Dependabot skips routine BTrees
+version updates and keeps security updates eligible for review. Before changing
+the 6.4 pin, validate the replacement with the installed-package entity smoke test.
+[Borrower matching setup](docs/ENTITY_MATCHING.md#optional-runtime-setup)
 
 CI uses read-only repository permissions, immutable action revisions, and disables
 persisted checkout credentials, following [GitHub's workflow security guidance](https://docs.github.com/en/actions/reference/security/secure-use).
