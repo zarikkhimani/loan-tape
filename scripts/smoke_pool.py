@@ -68,8 +68,8 @@ def verify(document: dict[str, Any]) -> None:
     ] == [("0", "60.00"), ("30-59", "40.00")]
 
 
-def pump(root: Tk, ready: Callable[[], bool]) -> None:
-    deadline = time.monotonic() + 25
+def pump(root: Tk, ready: Callable[[], bool], *, timeout: float = 25) -> None:
+    deadline = time.monotonic() + timeout
     while not ready():
         root.update()
         if time.monotonic() > deadline:
@@ -79,12 +79,14 @@ def pump(root: Tk, ready: Callable[[], bool]) -> None:
 
 
 def desktop(app: LoanTapeApp, path: Path, control: Path) -> None:
+    # The optional Excel reader allows 45 seconds plus owned-process cleanup.
+    preview_timeout = 70 if path.suffix == ".xlsx" else 25
     app.add_file(path)
     pump(app.root, lambda: app.worker is None)
     app.inspect_button.invoke()
     panel = app.inspector
     assert panel is not None
-    pump(app.root, lambda: not panel.busy)
+    pump(app.root, lambda: not panel.busy, timeout=preview_timeout)
     assert panel.pool_button is not None
     panel.pool_button.invoke()
     window = panel.pool_review
@@ -111,7 +113,7 @@ def desktop(app: LoanTapeApp, path: Path, control: Path) -> None:
         position = int(row.split(":")[1])
         if path.suffix != ".csv":
             window.jump_record()
-            pump(app.root, lambda: not panel.busy)
+            pump(app.root, lambda: not panel.busy, timeout=preview_timeout)
             assert panel.table.selection() == (str(position),)
     output = Path.cwd() / f"pool-{path.suffix[1:]}.json"
     window.run(output)
@@ -160,6 +162,7 @@ def main() -> None:
                 before = source.read_bytes()
                 table = save_sample_scope(source)
                 if app:
+                    print(f"Checking desktop pool review for {source.name}", flush=True)
                     desktop(app, source, control)
                 else:
                     labels = saved_headers(source, table, None)
