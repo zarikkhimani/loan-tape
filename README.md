@@ -11,8 +11,8 @@ workflows**.
 It runs locally and keeps original files unchanged. Analysts choose the data to
 review and the checks to apply; ambiguous values remain visible for review.
 
-> **Early alpha:** This README describes **Loan Tape 0.2.0 (alpha)**.
-> See the [0.2.0 changelog](CHANGELOG.md#020---2026-10-19) for this release's changes.
+> **Early alpha:** This README describes **Loan Tape 0.2.1 (alpha)**.
+> See the [0.2.1 changelog](CHANGELOG.md#021---2026-12-03) for this release's changes.
 > Features and coverage are still being developed.
 > Review findings and outputs against the source before use. The project is not
 > bank-approved or a substitute for underwriting, agreement review, or institutional
@@ -44,7 +44,7 @@ or clone it. Open PowerShell in the project folder and run these commands in ord
 .\start-ui.bat
 ```
 
-Setup creates an isolated environment inside the project folder. After setup,
+On a fresh Windows x64 install, setup verifies and installs a patched project-local Python runtime. Setup creates an isolated environment inside the project folder. After setup,
 double-click **start-ui.bat** whenever you want to open the app.
 See [setup help](docs/USER_GUIDE.md#setup-and-launch-help) if Python is not found.
 

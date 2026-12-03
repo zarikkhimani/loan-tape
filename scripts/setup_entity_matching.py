@@ -11,7 +11,7 @@ import urllib.request
 import zipfile
 from datetime import UTC, datetime
 
-from _support import ROOT, executable, project_environment
+from _support import ROOT, executable, project_environment, require_supported_python
 from probe_canonicalization import inventory
 
 TOOLCHAIN = "llvm-mingw-20260616-ucrt-x86_64"
@@ -65,7 +65,8 @@ def main() -> int:
         help="Download/use the pinned portable compiler inside .tools.",
     )
     options = parser.parse_args()
-    if sys.platform != "win32" or sys.version_info[:2] != (3, 12):
+    require_supported_python()
+    if sys.platform != "win32":
         raise RuntimeError("This verified optional runtime requires Windows and Python 3.12.")
     environment = project_environment()
     environment.pop("VIRTUAL_ENV", None)

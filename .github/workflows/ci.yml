@@ -29,6 +29,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install locked environment
-        run: python scripts/setup.py
-      - name: Validate source and built package
-        run: python scripts/check.py
+        run: python scripts/setup.py --managed-python
+      - name: Validate Windows source and built package
+        if: runner.os == 'Windows'
+        run: .\check.bat
+      - name: Validate Linux source and built package
+        if: runner.os == 'Linux'
+        run: .venv/bin/python scripts/check.py

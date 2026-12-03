@@ -3,7 +3,7 @@
 Start with Python 3.12 and the setup commands in [README.md](README.md). Setup is project-local; no activation or global tooling install is necessary.
 
 Rerun `setup.bat` (or `python3.12 scripts/setup.py`) to update an existing checkout's
-tools. Setup first installs pip 26.2.2 in `.tools/` from a direct wheel URL with a
+tools. Setup first installs pip 26.3 in `.tools/` from a direct wheel URL with a
 reviewed SHA-256 hash, without index lookups or dependency downloads. Only after
 that succeeds does it install the exact uv release in `.uv-version` and sync the
 locked application environment.
@@ -45,7 +45,7 @@ On Windows, run `setup.bat` once and use the wrappers below from the project fol
 .\dev.bat pytest
 ```
 
-On Linux, prepare the environment with an existing Python 3.12 installation:
+On Linux, use a trusted CPython 3.12.16 or later 3.12 build. On glibc x86-64, use `python3.12 scripts/setup.py --managed-python` to provision the same verified build as CI. With an existing patched interpreter:
 
 ```sh
 python3.12 scripts/setup.py

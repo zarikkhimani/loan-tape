@@ -2,7 +2,7 @@
 
 Use this checklist for subsequent Loan Tape public alpha releases. The repository
 is already public, and `v0.1.0` is an existing alpha release. The current release
-is **0.2.0**. Use a new version and tag for each release; preserve earlier tags,
+is **0.2.1**. Use a new version and tag for each release; preserve earlier tags,
 release notes, and downloadable assets.
 
 Local preparation and validation do not publish a release. Pushes, pull requests,
@@ -11,7 +11,7 @@ This checklist does not include a PyPI publication, production approval, or supp
 
 ## Establish the candidate
 
-- Prepare the changes on a focused branch, such as `codex/release-0.2.0`, for a pull
+- Prepare the changes on a focused branch, such as `codex/release-0.2.1`, for a pull
   request into `main`. Review existing uncommitted work before committing; do not
   discard it or bypass branch protection.
 - Set the intended version in `pyproject.toml`, the single source of package version
@@ -39,7 +39,7 @@ This checklist does not include a PyPI publication, production approval, or supp
 
 ## Validate locally
 
-Run from the project folder with an existing Python 3.12 installation:
+Run from the project folder with a Python 3.12 bootstrap installation on Windows x64, or pass a trusted CPython 3.12.16 or later 3.12 executable to setup:
 
 ```powershell
 .\setup.bat
@@ -130,10 +130,10 @@ Review existing settings rather than repeating first-publication setup:
 ## Retain and inspect the release build
 
 Build only from the clean, validated final revision. Use a new version-specific
-output directory; preserve previous builds. For a 0.2.0 release build:
+output directory; preserve previous builds. For a 0.2.1 release build:
 
 ```powershell
-$releaseDirectory = '.\dist\0.2.0'
+$releaseDirectory = '.\dist\0.2.1'
 if (Test-Path -LiteralPath $releaseDirectory) {
     throw 'Choose an unused release output directory; preserve existing builds.'
 }
@@ -154,7 +154,7 @@ It validates actual archive paths, license/guides, and calendar/profile resource
 without repeating source tests. Filename exclusions do not scan secret contents;
 inspect the intended release contents before public distribution.
 
-Verify package filenames and metadata match `0.2.0`. Install the exact retained
+Verify package filenames and metadata match `0.2.1`. Install the exact retained
 wheel into an isolated local environment and check its version and relevant user
 workflows. Do not edit or rebuild after recording hashes without revalidating and
 recording new identities.
@@ -170,23 +170,23 @@ Proceed only after publication is authorized, the final commit and its checks ar
 confirmed, and the exact retained downloads have passed validation.
 
 1. Confirm that the new tag does not already exist locally or remotely. Preserve
-   `v0.1.0` and every earlier release. If `v0.2.0` already exists, stop and inspect
+   `v0.1.0` and every earlier release. If `v0.2.1` already exists, stop and inspect
    its identity; do not force-update a tag or replace released downloads.
 2. From the clean checkout of the recorded, validated `main` commit, create and
    push only the new tag. Confirm that `HEAD` is the recorded release SHA first:
 
    ```powershell
    $releaseCommit = git rev-parse HEAD
-   git tag -a v0.2.0 $releaseCommit -m "Loan Tape 0.2.0 alpha"
+   git tag -a v0.2.1 $releaseCommit -m "Loan Tape 0.2.1 alpha"
    if ($LASTEXITCODE -ne 0) { throw 'Tag creation failed.' }
-   git push origin refs/tags/v0.2.0
+   git push origin refs/tags/v0.2.1
    if ($LASTEXITCODE -ne 0) { throw 'Tag push failed.' }
    ```
 
 3. In GitHub **Releases**, choose **Draft a new release** and select the existing
-   `v0.2.0` tag. Confirm that the tag resolves to the recorded SHA. Use the title
-   **Loan Tape 0.2.0 (alpha)** and mark **This is a pre-release**.
-4. Write notes from the 0.2.0 changelog: new text/recipe/export workflows, optional
+   `v0.2.1` tag. Confirm that the tag resolves to the recorded SHA. Use the title
+   **Loan Tape 0.2.1 (alpha)** and mark **This is a pre-release**.
+4. Write notes from the 0.2.1 changelog: new text/recipe/export workflows, optional
    borrower review, CSV/XML support, fixes, requirements, retention, and known
    limits. State actual local and hosted results. Link to documentation at this
    tag so the release instructions remain stable as `main` changes.
