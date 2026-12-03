@@ -13,6 +13,16 @@ ROOT = Path(__file__).resolve().parents[1]
 UV_VERSION = (ROOT / ".uv-version").read_text(encoding="utf-8").strip()
 
 
+def require_supported_python() -> None:
+    if sys.version_info[:2] != (3, 12) or sys.version_info < (3, 12, 16):
+        raise RuntimeError(
+            "This environment requires CPython 3.12.16 or a later 3.12 security build. "
+            f"Found {sys.version.split()[0]} at {sys.executable}."
+        )
+    if sys.implementation.name != "cpython":
+        raise RuntimeError("Loan Tape requires CPython for this installation.")
+
+
 def executable(environment: Path, name: str) -> Path:
     if os.name == "nt":
         return environment / "Scripts" / f"{name}.exe"
