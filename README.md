@@ -78,6 +78,73 @@ Use a synthetic `.xlsx` file for the complete introductory workflow.
 A saved data set is the full selection to review; the preview shows only a page.
 For XML steps, date exports, and detailed controls, see the [User guide](docs/USER_GUIDE.md).
 
+To try the CSV preview, use **Add file** to open the three-loan example. Two loans
+share a facility and carry separate principal balances. [Sample CSV](tests/fixtures/pool_snapshot/whole_loans.csv) · [Row definition and source control](docs/DATA_CONTRACTS.md#synthetic-whole-loan-csv)
+
+### Build a whole-loan pool snapshot
+
+After setup, run this PowerShell command from the project folder to save the sample's
+original rows, exact principal amounts, and reasons for exclusion or review.
+
+```powershell
+.\.venv\Scripts\loan-tape.exe pool-snapshot --source SYN-SERVICER SYN-BOOK "Whole loans" tests/fixtures/pool_snapshot/whole_loans.csv --output outputs/pool-a.json
+```
+
+The sample includes two loans in Pool A and records the third as outside the pool.
+Repeat `--source` to check multiple deliveries together. Omit `--output` to print
+the JSON. [Snapshot format and review rules](docs/DATA_CONTRACTS.md#whole-loan-pool-snapshot)
+
+To reconcile the same loans against the separately supplied source totals, add the
+control CSV and choose a new output file.
+
+```powershell
+.\.venv\Scripts\loan-tape.exe pool-snapshot --source SYN-SERVICER SYN-BOOK "Whole loans" tests/fixtures/pool_snapshot/whole_loans.csv --control tests/fixtures/pool_snapshot/source_control.csv --output outputs/pool-a-reconciled.json
+```
+
+The sample control reports three loans and USD 110.00. The two included loans
+account for USD 100.00 and the documented exclusion accounts for USD 10.00. Both
+the count and principal residuals are zero. Each group lists the source records
+behind its balances and the control record used. [Reconciliation rules and exit codes](docs/DATA_CONTRACTS.md#whole-loan-source-reconciliation)
+
+### Stratify the included loans
+
+The servicing version of the sample adds the reported status and days past due to
+the same three loans. Run it with the same independent control.
+
+```powershell
+.\.venv\Scripts\loan-tape.exe pool-snapshot --source SYN-SERVICER SYN-BOOK "Whole loans" tests/fixtures/pool_snapshot/servicing/whole_loans.csv --control tests/fixtures/pool_snapshot/source_control.csv --stratify --output outputs/pool-a-stratified.json
+```
+
+Of the USD 100.00 included, USD 60.00 is reported current with zero days past
+due and USD 40.00 is reported delinquent at 45 days. Each table shows loan count,
+outstanding principal, percentage of included principal, and source records.
+[Servicing sample CSV](tests/fixtures/pool_snapshot/servicing/whole_loans.csv) · [Stratification rules](docs/DATA_CONTRACTS.md#whole-loan-pool-stratifications)
+
+### Calculate weighted-average coupon and maturity
+
+Run the three-loan sample with its independent control. The command saves both
+weighted averages and the servicing tables in one snapshot.
+
+```powershell
+.\.venv\Scripts\loan-tape.exe pool-snapshot --source SYN-SERVICER SYN-BOOK "Whole loans" tests/fixtures/pool_snapshot/weighted/whole_loans.csv --control tests/fixtures/pool_snapshot/source_control.csv --weighted-averages --stratify --output outputs/pool-a-weighted.json
+```
+
+Of the USD 110.00 in the source, USD 10.00 is outside Pool A. The included
+loans are USD 60.00 at 5% with 100 days to maturity and USD 40.00 at 8% with
+400 days to maturity. That gives a **6.20% weighted-average cash coupon** and a
+**220-day weighted-average maturity**. Each measure reports the principal used,
+the principal omitted and the reason for each omission.
+[Sample CSV](tests/fixtures/pool_snapshot/weighted/whole_loans.csv) · [Weighted-average rules](docs/DATA_CONTRACTS.md#whole-loan-weighted-averages)
+
+### Review a saved pool in the desktop app
+
+Open a saved CSV data set, worksheet range, or XML record group and choose **Pool analysis...**.
+Confirm the field mapping, servicer, portfolio, source block and currencies. Choose the
+independent control CSV and select **Run pool analysis**. Select an exclusion or bucket
+under **Pool results**, then **Inspect source record** to see the original values and location.
+The three synthetic formats produce the same USD 110.00 control, USD 100.00 included,
+6.20% cash WAC and 220-day WAM. [Walkthrough and sample files](docs/USER_GUIDE.md#review-a-saved-pool)
+
 ## Supported files and capabilities
 
 The following features are available in the **current source build**. Text changes
@@ -95,6 +162,9 @@ require explicit field mappings and individual approval.
 | Validate against a selected local XSD | No | No | Yes |
 | Export a reviewed Excel workbook | Yes, requires desktop Excel | No | No |
 | Save a separate JSON audit | Borrower relationships | Reviewed text changes | Reviewed text changes |
+| Reconcile whole-loan counts and principal | Saved range | Saved data set or CLI | Saved record group |
+| Stratify included loans by servicing status and days past due | Saved range | Saved data set or CLI | Saved record group |
+| Calculate weighted-average cash coupon and remaining maturity | Saved range | Saved data set or CLI | Saved record group |
 
 Files must be local and no larger than **100 MiB**; individual workflows have
 additional limits described in their guides. `.xls` and `.xlsb` files support
@@ -192,10 +262,11 @@ Saved recipes and exports can contain confidential text. See the
 
 ## Important limitations
 
-- General financial normalization, portfolio reconciliation, and credit decisions
-  are not implemented.
+- Pool reconciliation covers the whole-loan profile with independent CSV controls.
+  General financial normalization and credit decisions remain future work.
 - Saved column definitions do not yet execute a full set of portfolio rules.
-  Rate parsing is currently available only through Python.
+  Pool analysis parses reported current cash coupons for WAC.
+  The general scalar rate parser is available through Python.
 - Spelling suggestions, reusable recipes, borrower matching, date workflows, and
   workbook exports currently require saved Excel data sets. CSV/XML text review
   supports text repair and exact replacements, with separate JSON audits.

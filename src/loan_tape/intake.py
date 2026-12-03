@@ -36,7 +36,7 @@ class SavedFile(TypedDict):
     saved_at: str
 
 
-def validate_upload(name: str, size: int) -> str:
+def validate_filename(name: str) -> None:
     """Validate a filename, never a client-supplied filesystem path."""
     if (
         not name
@@ -50,6 +50,10 @@ def validate_upload(name: str, size: int) -> str:
         )
     if re.fullmatch(r"(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])", name.split(".")[0]):
         raise IntakeError("This filename is reserved by Windows. Rename the file and try again.")
+
+
+def validate_upload(name: str, size: int) -> str:
+    validate_filename(name)
     extension = Path(name).suffix.lower()
     if extension not in SUPPORTED_EXTENSIONS:
         raise IntakeError(
@@ -71,6 +75,17 @@ def reject_nonlocal_path(path: Path) -> None:
         )
 
 
+def local_source_path(source: Path) -> Path:
+    """Resolve a regular local input after checking the supplied name for device paths."""
+    reject_nonlocal_path(source)
+    validate_upload(source.name, 1)
+    resolved = source.resolve(strict=True)
+    reject_nonlocal_path(resolved)
+    if not stat.S_ISREG(resolved.stat().st_mode):
+        raise IntakeError("Choose a file, not a folder or a special device.")
+    return resolved
+
+
 class IntakeStore:
     """One unique folder per upload; only complete uploads become visible."""
 
@@ -83,14 +98,8 @@ class IntakeStore:
 
     def save_path(self, source: Path) -> SavedFile:
         """Copy a local file and record its location; reject changes during the copy."""
-        reject_nonlocal_path(source)
-        # Check the name before accessing a device or alternate data stream on Windows.
-        validate_upload(source.name, 1)
+        resolved = local_source_path(source)
         source = source.absolute()
-        resolved = source.resolve(strict=True)
-        reject_nonlocal_path(resolved)
-        if not stat.S_ISREG(resolved.stat().st_mode):
-            raise IntakeError("Choose a file, not a folder or a special device.")
         with resolved.open("rb") as stream:
             before = os.fstat(stream.fileno())
             validate_upload(source.name, before.st_size)

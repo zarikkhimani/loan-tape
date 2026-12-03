@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Tape>
+  <Loan>
+    <LoanID>0001</LoanID><FacilityID>F-17</FacilityID><ReportingDate>2026-09-30</ReportingDate>
+    <Currency>USD</Currency><FacilityCommitment>150.00</FacilityCommitment><OutstandingPrincipal>60.00</OutstandingPrincipal>
+    <PoolAMember>Y</PoolAMember><ServicingStatus>CURRENT</ServicingStatus><DaysPastDue>0</DaysPastDue>
+    <CurrentCashCoupon>5%</CurrentCashCoupon><CurrentMaturityDate>2027-01-08</CurrentMaturityDate>
+  </Loan>
+  <Loan>
+    <LoanID>0002</LoanID><FacilityID>F-17</FacilityID><ReportingDate>2026-09-30</ReportingDate>
+    <Currency>USD</Currency><FacilityCommitment>150.00</FacilityCommitment><OutstandingPrincipal>40.00</OutstandingPrincipal>
+    <PoolAMember>Y</PoolAMember><ServicingStatus>DELINQUENT</ServicingStatus><DaysPastDue>45</DaysPastDue>
+    <CurrentCashCoupon>8%</CurrentCashCoupon><CurrentMaturityDate>2027-11-04</CurrentMaturityDate>
+  </Loan>
+  <Loan>
+    <LoanID>0003</LoanID><FacilityID>F-29</FacilityID><ReportingDate>2026-09-30</ReportingDate>
+    <Currency>USD</Currency><FacilityCommitment>25.00</FacilityCommitment><OutstandingPrincipal>10.00</OutstandingPrincipal>
+    <PoolAMember>N</PoolAMember><ServicingStatus>DELINQUENT</ServicingStatus><DaysPastDue>95</DaysPastDue>
+    <CurrentCashCoupon>20%</CurrentCashCoupon><CurrentMaturityDate>2031-09-30</CurrentMaturityDate>
+  </Loan>
+</Tape>

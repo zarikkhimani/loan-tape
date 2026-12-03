@@ -48,10 +48,13 @@ def _state(raw: str | None, presence: str) -> str:
     return "text"
 
 
-def _cell(raw: str | None, presence: str, source: dict[str, Any]) -> dict[str, Any]:
+def _cell(
+    raw: str | None, presence: str, source: dict[str, Any], *, retain_full_values: bool = False
+) -> dict[str, Any]:
+    evidence = {"raw": raw, "presence": presence, "source": source}
     return {
         "state": _state(raw, presence),
-        "evidence": _retain({"raw": raw, "presence": presence, "source": source}),
+        "evidence": evidence if retain_full_values else _retain(evidence),
     }
 
 
@@ -62,6 +65,8 @@ def read_csv_records(
     header: bool,
     *,
     cancelled: Event | None = None,
+    retain_full_values: bool = False,
+    allow_header_only: bool = False,
 ) -> SourceRecords:
     """Whole-file scope; CSV record numbers differ from physical lines for quoted newlines."""
     if path.suffix.lower() != ".csv":
@@ -93,7 +98,7 @@ def read_csv_records(
         raise InspectionError(
             f"CSV encoding or structure failed; no complete result: {error}"
         ) from error
-    if not records or not width or (header and len(records) < 2):
+    if not records or not width or (header and len(records) < 2 and not allow_header_only):
         raise InspectionError("Choose a CSV containing data records and at least one field.")
     if header and len(records[0][0]) != width:
         raise InspectionError(
@@ -117,6 +122,7 @@ def read_csv_records(
                     "last_line": last_line,
                     "record_field_count": len(record_values),
                 },
+                retain_full_values=retain_full_values,
             )
             for column in range(1, width + 1)
         )
@@ -155,10 +161,10 @@ def check_xml_table(table: SavedXmlTable) -> None:
         raise ValueError("XML data set changed or was removed; save the current group first.")
 
 
-def read_xml_records(
-    path: Path, table: SavedXmlTable, *, cancelled: Event | None = None
-) -> SourceRecords:
-    """Reuse the protected XML parser, retaining namespace aliases plus their exact URIs."""
+def xml_record_layout(
+    path: Path, table: SavedXmlTable, cancelled: Event | None
+) -> tuple[str, tuple[str, ...], dict[str, str]]:
+    """Discover complete field paths without retaining the group's rows."""
     if path.suffix.lower() != ".xml":
         raise InspectionError("XML scope requires an XML source.")
     check_xml_table(table)
@@ -178,7 +184,18 @@ def read_xml_records(
         or len(discovery.fields) != table.field_count
     ):
         raise InspectionError("XML source or complete group dimensions changed.")
-    fields = tuple(discovery.fields)
+    return identity, tuple(discovery.fields), discovery.namespaces
+
+
+def read_xml_records(
+    path: Path,
+    table: SavedXmlTable,
+    *,
+    cancelled: Event | None = None,
+    retain_full_values: bool = False,
+) -> SourceRecords:
+    """Reuse the protected XML parser, retaining namespace aliases plus their exact URIs."""
+    identity, fields, namespaces = xml_record_layout(path, table, cancelled)
     rows: list[tuple[dict[str, Any], ...]] = []
     size = 0
 
@@ -207,6 +224,7 @@ def read_xml_records(
                         "field_path": key,
                         "node_path": cell.source_path if cell else None,
                     },
+                    retain_full_values=retain_full_values,
                 )
             )
         size += len(canonical(cells).encode("utf-8"))
@@ -230,7 +248,7 @@ def read_xml_records(
                 "options": {
                     "group_path": table.group_path,
                     "group_label": table.group_label,
-                    "namespaces": discovery.namespaces,
+                    "namespaces": namespaces,
                 },
                 "record_count": len(rows),
                 "field_count": len(fields),

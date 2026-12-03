@@ -19,6 +19,7 @@ cleanup failures.
 - [Set up or launch the app](#setup-and-launch-help)
 - [Add and manage files](#file-intake-interface)
 - [Open a file and save a data set](#inspect-file)
+- [Reconcile a whole-loan pool and trace a source row](#review-a-saved-pool)
 - [Inspect an Excel column](#inspect-column)
 - [Check an Excel column](#check-column)
 - [Review XML columns](#xml-column-review)
@@ -29,6 +30,24 @@ cleanup failures.
 - [Define Excel columns](#saved-excel-column-definitions)
 - [Understand the session reference date](#session-reference-date)
 - [Read the Python date and rate references](#python-reference)
+
+## Review a saved pool
+
+1. Use **Add file** and **Open file**. For CSV, open **CSV / XML text review...**, choose the encoding, separator and header convention, and save the complete CSV data set. For Excel, save the worksheet range and its header row. For XML, save the complete repeating loan group.
+2. In the file preview, choose **Pool analysis...**. Select the saved CSV data set or use the active Excel or XML selection. Enter the servicer, portfolio, source block and reporting currencies. Separate currency codes with spaces or commas.
+3. Confirm the source column for each pool field. The whole-loan profile requires the seven position and facility columns. The four servicing, coupon and maturity fields can be unmapped. To declare source-specific missing markers or accepted servicing statuses, use **Source codes**. Declare a bare coupon unit only when the source establishes it.
+4. Choose one or more **independent control CSVs** and select **Run pool analysis**. The reconciliation shows the control, the included and excluded amounts, unresolved records and the residual. A missing or mismatched control leaves the report provisional. Each portfolio, currency and reporting date has its own figures.
+5. Select a balance, servicing bucket, delinquency band, or weighted-average line to list its loans. Select **Inspect source record** for the original values, location and reasons. For Excel and XML, **Show in file preview** jumps to the corresponding worksheet cell or record field. **Save snapshot JSON...** saves a new copy of the reviewed evidence.
+
+The examples use servicer `SYN-SERVICER`, portfolio `SYN-BOOK`, block `Whole loans` and currency `USD`. Open one version at a time and choose its matching control.
+
+| Loan file | Selection | Independent control |
+| --- | --- | --- |
+| [CSV tape](../tests/fixtures/pool_snapshot/weighted/whole_loans.csv) | Whole file, UTF-8, comma, first record is the header | [CSV control](../tests/fixtures/pool_snapshot/source_control.csv) |
+| [Excel tape](../tests/fixtures/pool_snapshot/weighted/whole_loans.xlsx) | Worksheet `Whole loans`, range `C3:M6`, header row `3` | [Excel delivery control](../tests/fixtures/pool_snapshot/weighted/excel_control.csv) |
+| [XML tape](../tests/fixtures/pool_snapshot/weighted/whole_loans.xml) | Repeating group `/Tape/Loan` | [XML delivery control](../tests/fixtures/pool_snapshot/weighted/xml_control.csv) |
+
+All three controls report USD 110.00. Loan `0003` accounts for the USD 10.00 outside Pool A. The 30–59 days past due bucket leads to loan `0002` and its USD 40.00 principal. The two included loans have a 6.20% weighted-average annual cash coupon and 220 days weighted-average remaining maturity. [Source and calculation conventions](DATA_CONTRACTS.md#saved-data-sets-for-pool-analysis)
 
 ## Setup and launch help
 

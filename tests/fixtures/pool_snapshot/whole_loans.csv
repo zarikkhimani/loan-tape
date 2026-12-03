@@ -1,0 +1,4 @@
+Loan ID,Facility ID,Reporting Date,Currency,Facility Commitment,Outstanding Principal,Pool A Member
+0001,F-17,2026-09-30,USD,150.00,60.00,Y
+0002,F-17,2026-09-30,USD,150.00,40.00,Y
+0003,F-29,2026-09-30,USD,25.00,10.00,N

@@ -1,6 +1,7 @@
 """Run local quality checks and smoke-test a built wheel outside the source checkout."""
 
 import argparse
+import json
 import subprocess
 import sys
 import tarfile
@@ -130,7 +131,107 @@ def main() -> int:
         run([uv, "pip", "check", "--python", smoke_python])
         run([smoke_python, "-I", "-m", "loan_tape", "--version"], cwd=work)
         run([executable(smoke_environment, "loan-tape"), "--help"], cwd=work)
+        pool_fixtures = ROOT / "tests/fixtures/pool_snapshot"
+        pool_command: list[str | Path] = [
+            executable(smoke_environment, "loan-tape"),
+            "pool-snapshot",
+            "--source",
+            "SYN-SERVICER",
+            "SYN-BOOK",
+            "Whole loans",
+        ]
+        basic_tape = pool_fixtures / "whole_loans.csv"
+        pool_output = work / "pool-snapshot.json"
+        run([*pool_command, basic_tape, "--output", pool_output], cwd=work)
+        if json.loads(pool_output.read_text(encoding="utf-8"))["counts"] != {
+            "included": 2,
+            "excluded": 1,
+            "unresolved": 0,
+        }:
+            raise RuntimeError("Installed pool snapshot produced unexpected row outcomes.")
+        reconciled_output = work / "reconciled-pool.json"
+        run(
+            [
+                *pool_command,
+                basic_tape,
+                "--control",
+                pool_fixtures / "source_control.csv",
+                "--output",
+                reconciled_output,
+            ],
+            cwd=work,
+        )
+        report = json.loads(reconciled_output.read_text(encoding="utf-8"))["reconciliation"]
+        (group,) = report["groups"]
+        if (
+            report["status"],
+            group["reported_principal"],
+            group["principal_residual"],
+            group["count_residual"],
+        ) != ("reconciled", "110.00", "0.00", 0):
+            raise RuntimeError(
+                "Installed whole-loan reconciliation differs from the sample control."
+            )
+        stratified_output = work / "stratified-pool.json"
+        run(
+            [
+                *pool_command,
+                pool_fixtures / "servicing" / "whole_loans.csv",
+                "--control",
+                pool_fixtures / "source_control.csv",
+                "--stratify",
+                "--output",
+                stratified_output,
+            ],
+            cwd=work,
+        )
+        strata = json.loads(stratified_output.read_bytes())["stratifications"]
+        (scope,) = strata["groups"]
+        if strata["reconciliation_status"] != "reconciled":
+            raise RuntimeError("Installed servicing sample did not reconcile.")
+        for dimension, labels in (
+            ("servicing_status", ["CURRENT", "DELINQUENT"]),
+            ("days_past_due", ["0", "30-59"]),
+        ):
+            table = scope[dimension]
+            observed = [
+                (
+                    b["label"],
+                    b["loan_count"],
+                    b["outstanding_principal"],
+                    b["percent_of_included_principal"],
+                )
+                for b in table["buckets"]
+                if b["loan_count"]
+            ]
+            if observed != [(labels[0], 1, "60.00", "60.00"), (labels[1], 1, "40.00", "40.00")]:
+                raise RuntimeError(f"Installed {dimension} table differs from the sample loans.")
+        weighted_output = work / "weighted-pool.json"
+        run(
+            [
+                *pool_command,
+                pool_fixtures / "weighted" / "whole_loans.csv",
+                "--control",
+                pool_fixtures / "source_control.csv",
+                "--weighted-averages",
+                "--stratify",
+                "--output",
+                weighted_output,
+            ],
+            cwd=work,
+        )
+        weighted = json.loads(weighted_output.read_bytes())["weighted_averages"]
+        (scope,) = weighted["groups"]
+        if (
+            weighted["reconciliation_status"],
+            scope["wac"]["value"],
+            scope["wam"]["value"],
+            scope["wac"]["used_principal"],
+            scope["wam"]["used_principal"],
+        ) != ("reconciled", "6.20", "220.00", "100.00", "100.00"):
+            raise RuntimeError("Installed weighted averages differ from the sample loans.")
         run([smoke_python, "-I", ROOT / "scripts" / "smoke_ui.py"], cwd=work)
+        run([smoke_python, "-I", ROOT / "scripts" / "smoke_pool.py", pool_fixtures], cwd=work)
         run([smoke_python, "-I", ROOT / "scripts" / "smoke_packs.py"], cwd=work)
         run([smoke_python, "-I", ROOT / "scripts" / "smoke_dates.py"], cwd=work)
         run([smoke_python, "-I", ROOT / "scripts" / "smoke_rates.py"], cwd=work)

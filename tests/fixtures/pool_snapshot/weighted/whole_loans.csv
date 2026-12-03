@@ -1,0 +1,4 @@
+Loan ID,Facility ID,Reporting Date,Currency,Facility Commitment,Outstanding Principal,Pool A Member,Servicing Status,Days Past Due,Current Cash Coupon,Current Maturity Date
+0001,F-17,2026-09-30,USD,150.00,60.00,Y,CURRENT,0,5%,2027-01-08
+0002,F-17,2026-09-30,USD,150.00,40.00,Y,DELINQUENT,45,8%,2027-11-04
+0003,F-29,2026-09-30,USD,25.00,10.00,N,DELINQUENT,95,20%,2031-09-30

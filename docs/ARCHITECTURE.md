@@ -205,6 +205,10 @@ inference, cross-field rule engine, market-data integration, UI, persistence or 
 Those boundaries keep later pool analysis separate from deterministic scalar
 interpretation. See [RATES.md](RATES.md).
 
+### Saved pool analysis
+
+`pool_saved_sources.py` reads complete source records from the saved CSV configuration, XML group or worksheet selection. It uses the bounded CSV/XML readers and the OOXML evidence reader. Native cell types, source locations and exact representations travel with every analytical row. `pool_snapshot.py` sends those rows to the same classification, reconciliation, stratification and weighted-average functions as the CSV command. `pool_review_ui.py` runs reads through the shared worker group and resolves a displayed balance or bucket to its source records. JSON publication revalidates the reviewed result and the underlying files. [Data contract](DATA_CONTRACTS.md#saved-data-sets-for-pool-analysis)
+
 ## Excel writing policy
 
 Use xlwings as the primary writer for creating, editing, formatting, and exporting Excel workbooks. Keep data transformations independent of the writer; the writer publishes the explicitly prepared result into a separate working copy or output file, preserving both the original source and the intake copy.
