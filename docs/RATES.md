@@ -4,9 +4,10 @@
 
 Phase 1 provides the inactive `loan.rates` dictionary pack and a pure scalar rate
 parser. It establishes field meanings, exact units, preserved source evidence and
-reviewable outcomes before complete-pool analysis is added.
+reviewable outcomes. Pool analysis uses this parser for each reported
+current cash coupon before calculating WAC. [Pool coupon definition](DATA_CONTRACTS.md#whole-loan-weighted-averages)
 
-It does not map columns, read complete CSV/XML/Excel data sets, calculate yield or
+The scalar parser does not map columns, read complete CSV/XML/Excel data sets, calculate yield or
 coupon, retrieve market rates, interpret agreements, apply cross-field rules, change
 source values, drive the desktop UI or export results. Prime is not assumed to be an
 agreement-defined Base Rate or ABR, and a generic SOFR label does not establish method

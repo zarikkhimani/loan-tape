@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Add a servicing field dictionary and mapping tests for commitment, outstanding
+  principal, delinquency and charge-off fields.
+- Add whole-loan snapshots with source reconciliation, servicing stratifications,
+  weighted-average coupon and maturity, and drill-down to contributing records.
+  Review saved CSV, Excel and XML data sets in the desktop app or run the CSV
+  analysis from the command line.
+- Allow compatible uv 0.13.x patches in Dependabot and defer routine BTrees
+  updates while the borrower matcher uses 6.4.
+
 ## 0.2.1 - 2026-12-03
 
 - Require CPython 3.12.16 or a later 3.12 patch for the eMudhra intermediate-key fix.

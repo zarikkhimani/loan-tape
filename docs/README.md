@@ -1,8 +1,8 @@
 # Documentation
 
 Start with [Install and run](../README.md#start-here) for your first session.
-Loan Tape 0.2.1 is an alpha release; each guide
-distinguishes current behavior from planned work.
+These guides describe the development checkout, including servicing and pool review.
+See the [unreleased changes](../CHANGELOG.md#unreleased) for additions since 0.2.1.
 
 ## Using the app
 
@@ -24,6 +24,7 @@ distinguishes current behavior from planned work.
 | --- | --- |
 | Know what works today and what is planned | [Product scope](PRODUCT.md) and [Roadmap](ROADMAP.md) |
 | Understand date meanings and parsing choices | [Date fields](DATE_FIELDS.md) and [Date parsing](DATES.md) |
+| Identify commitment, outstanding principal, delinquency, and charge-off fields | [Loan servicing field definitions](SERVICING_FIELDS.md) |
 | Understand holiday coverage and calendar flags | [SIFMA calendar guidance](../src/loan_tape/guidance/SIFMA_CALENDAR.md) |
 | Understand the Python rate parser and its limits | [Rate fields and parsing](RATES.md) |
 | Understand source preservation and data meaning | [Data contracts](DATA_CONTRACTS.md) |

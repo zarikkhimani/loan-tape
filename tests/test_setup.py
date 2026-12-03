@@ -1,6 +1,7 @@
 """Setup must repair bootstrap certificate trust before using a package index."""
 
 import importlib
+import re
 import subprocess
 import tomllib
 from pathlib import Path
@@ -85,11 +86,12 @@ def test_failed_bootstrap_stops_before_uv_or_sync(setup_module, monkeypatch):
     assert commands[0][-1] == module.PIP_BOOTSTRAP
 
 
-def test_uv_tool_and_build_backend_pins_agree():
+def test_uv_setup_and_backend_pins_match_the_resolver_patch_floor():
     root = Path(__file__).resolve().parents[1]
     version = (root / ".uv-version").read_text(encoding="utf-8").strip()
     with (root / "pyproject.toml").open("rb") as source:
         project = tomllib.load(source)
+    assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
     assert project["tool"]["uv"]["required-version"] == f"~={version}"
     assert project["build-system"]["requires"] == [f"uv_build=={version}"]
 

@@ -10,6 +10,13 @@ updates:
       - dependency-name: uv
       - dependency-name: uv-build
       - dependency-name: uv_build
+      # Dedupe 3.0.3 requires IFBucket.byValue, removed in BTrees 6.5.
+      # Review routine BTrees upgrades with Dedupe. Security updates remain eligible.
+      - dependency-name: btrees
+        update-types:
+          - "version-update:semver-patch"
+          - "version-update:semver-minor"
+          - "version-update:semver-major"
 
   - package-ecosystem: github-actions
     directory: /

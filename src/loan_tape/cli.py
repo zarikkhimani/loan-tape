@@ -14,6 +14,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         from loan_tape.pack_cli import main as packs_main
 
         return packs_main(arguments_list[1:])
+    if arguments_list and arguments_list[0] == "pool-snapshot":
+        from loan_tape.pool_cli import main as pool_main
+
+        return pool_main(arguments_list[1:])
     parser = argparse.ArgumentParser(
         prog="loan-tape",
         description="Source-preserving loan-tape normalization and validation.",
@@ -21,6 +25,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             "File intake preserves sources. Saved Excel and XML data sets support column inspection and checks. "
             "Saved Excel, CSV and XML scopes support reviewed text cleanup; general financial normalization is not implemented yet. "
             "Use 'loan-tape packs --help' for the independent dictionary pack catalog. "
+            "Use 'loan-tape pool-snapshot --help' for whole-loan CSV reconciliation, "
+            "stratifications and weighted averages. "
             "See docs/ROADMAP.md for planned milestones."
         ),
     )

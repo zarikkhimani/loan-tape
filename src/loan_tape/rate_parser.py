@@ -337,6 +337,12 @@ def _parse_number(token: str, grouping: str) -> tuple[Decimal | None, Decimal | 
     return value, resolution, None
 
 
+def is_zero_rate_literal(value: str) -> bool:
+    """Recognize a simple zero with or without a unit under the ungrouped text convention."""
+    match = _SIMPLE_AMOUNT.fullmatch(value) if len(value) <= MAX_RATE_TEXT else None
+    return bool(match and "," not in match["number"] and Decimal(match["number"]).is_zero())
+
+
 def _unit(value: str) -> RateUnit:
     key = " ".join(value.casefold().split())
     if key in {"bp", "bps", "basis point", "basis points"}:

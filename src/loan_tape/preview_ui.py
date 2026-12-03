@@ -33,6 +33,7 @@ from loan_tape.mapping_profiles import MappingProfileMatch, match_builtin_table_
 from loan_tape.navigation_ui import WorkbookNavigator
 from loan_tape.order_ui import OrderScope
 from loan_tape.packs import PackStore
+from loan_tape.pool_review_ui import PoolReviewWindow
 from loan_tape.ranges import CellRange, column_label
 from loan_tape.selection import SavedTable
 from loan_tape.session import AnalysisSession
@@ -105,6 +106,8 @@ class PreviewPanel:
         self.entity_window: EntityWindow | None = None
         self.entity_button: ttk.Button | None = None
         self.source_adapter: SourceAdapterWindow | None = None
+        self.pool_review: PoolReviewWindow | None = None
+        self.pool_button: ttk.Button | None = None
         self.text_revisions: dict[str, TransformationRevision] = {}
         self.column_button: ttk.Button | None = None
         self.column_inspector: ColumnWindow | None = None
@@ -224,6 +227,14 @@ class PreviewPanel:
                 style="Navigator.TButton",
             )
             self.xsd_button.pack(side="right")
+        self.pool_button = ttk.Button(
+            title_actions,
+            text="Pool analysis...",
+            command=self.open_pool,
+            style="Navigator.TButton",
+            state="normal" if self.path.suffix.lower() == ".csv" else "disabled",
+        )
+        self.pool_button.pack(side="left", padx=(0, 6))
         title.bind(
             "<Configure>",
             lambda event: self._fit_filename(event.width - title_actions.winfo_reqwidth() - 20),
@@ -911,6 +922,8 @@ class PreviewPanel:
         except InspectionError:
             saved = False
         self.toolbar.show(self.column_actions, True)
+        if self.pool_button is not None:
+            self.pool_button.configure(state="normal" if saved and not self.busy else "disabled")
         if self.date_actions is not None:
             self.toolbar.show(self.date_actions, saved and not self.busy)
         if self.date_button is not None:
@@ -1400,6 +1413,29 @@ class PreviewPanel:
             self.text_revisions.get(table.id),
         )
 
+    def open_pool(self) -> None:
+        if self.closed or self.busy:
+            return
+        controller = self.navigator or self.xml_navigation
+        try:
+            table = controller.table_for_inspection() if controller else None
+        except InspectionError as error:
+            self.status.set(str(error))
+            return
+        if self.pool_review is not None and not self.pool_review.closed:
+            if controller is None or self.pool_review.table == table:
+                self.pool_review.window.lift()
+                return
+            self.pool_review.close()
+        self.pool_review = PoolReviewWindow(
+            self.owner,
+            self.path,
+            self.workers,
+            table=table,
+            current=controller.table_for_inspection if controller else None,
+            jump=self._jump_to_column_row if controller else None,
+        )
+
     def open_source_adapter(self) -> None:
         if self.busy:
             return
@@ -1719,6 +1755,8 @@ class PreviewPanel:
             self.entity_window.close()
         if self.source_adapter is not None:
             self.source_adapter.close()
+        if self.pool_review is not None:
+            self.pool_review.close()
         if self.date_workflow is not None:
             self.date_workflow.close()
         if self.xsd_validator is not None:

@@ -12,6 +12,7 @@ from typing import Any
 from uuid import uuid4
 
 from loan_tape._date_json import canonical
+from loan_tape._publication import publish_new_bytes
 from loan_tape.column_definitions import ColumnDefinition, _definition_from_dict, snapshot_field
 from loan_tape.pack_format import object_keys, parse_json, read_text
 from loan_tape.packs import PackStore
@@ -487,31 +488,9 @@ def publish_audit(
     content = _bounded_json(
         {"format_version": 1, "revision_id": revision.id, "revision": revision.to_dict()}
     ).encode("utf-8")
-    target.parent.mkdir(parents=True, exist_ok=True)
     identity = revision.to_dict()["snapshot"]["dataset"]["source_sha256"]
     temporary = target.with_name(identity + "-" + uuid4().hex + ".tmp")
-    owns_staging = False
-    linked = False
-    try:
-        with temporary.open("xb") as stream:
-            owns_staging = True
-            stream.write(content)
-            stream.flush()
-            os.fsync(stream.fileno())
-        guard()
-        os.link(temporary, target)
-        linked = True
-        if target.read_bytes() != content:
-            raise ValueError("Published audit differs from the reviewed evidence.")
-        guard()
-        return target
-    except BaseException:
-        if linked and target.exists() and target.samefile(temporary):
-            target.unlink()
-        raise
-    finally:
-        if owns_staging:
-            temporary.unlink(missing_ok=True)
+    return publish_new_bytes(target, temporary, content, guard)
 
 
 def apply_review(

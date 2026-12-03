@@ -67,10 +67,18 @@ dev = [
 ]
 
 [tool.uv]
+# Setup installs the exact .uv-version. Dependabot supplies its own uv executable.
 required-version = "~=0.13.12"
 
 [tool.uv.build-backend]
-source-include = ["LICENSE", "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md", "AGENTS.md", "docs/*.md"]
+source-include = [
+  "LICENSE", "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md", "AGENTS.md", "docs/*.md",
+  "tests/fixtures/pool_snapshot/whole_loans.csv", "tests/fixtures/pool_snapshot/source_control.csv",
+  "tests/fixtures/pool_snapshot/servicing/whole_loans.csv",
+  "tests/fixtures/pool_snapshot/weighted/whole_loans.csv",
+  "tests/fixtures/pool_snapshot/weighted/whole_loans.xlsx", "tests/fixtures/pool_snapshot/weighted/whole_loans.xml",
+  "tests/fixtures/pool_snapshot/weighted/excel_control.csv", "tests/fixtures/pool_snapshot/weighted/xml_control.csv",
+]
 source-exclude = [
   "packs/.history", "packs/.draft-*",
   ".cache", ".tools", ".venv", ".artifacts", ".local", "docs/reference",
