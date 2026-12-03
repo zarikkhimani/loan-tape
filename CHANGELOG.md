@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Add a servicing field dictionary and mapping tests for commitment, outstanding
+  principal, delinquency and charge-off fields.
+- Add whole-loan snapshots with source reconciliation, servicing stratifications,
+  weighted-average coupon and maturity, and drill-down to contributing records.
+  Review saved CSV, Excel and XML data sets in the desktop app or run the CSV
+  analysis from the command line.
+- Allow compatible uv 0.13.x patches in Dependabot and defer routine BTrees
+  updates while the borrower matcher uses 6.4.
+
 ## 0.2.1 - 2026-12-03
 
 - Require CPython 3.12.16 or a later 3.12 patch for the eMudhra intermediate-key fix.
@@ -7,8 +18,6 @@
   Existing incompatible environments are detected before installing packages.
 - Use uv and uv_build 0.13.12 and a SHA-256-pinned pip 26.3 bootstrap wheel.
   Earlier 0.1.0 and 0.2.0 source installers contain affected certificate trust data.
-- Dependabot can use later uv 0.13.x patches and skips routine BTrees updates
-  while the borrower matcher uses 6.4.
 - Fixed recipe-step timer cleanup when an approval advances to the next review
   window, preventing callbacks from being cleaned up against a destroyed dialog.
 

@@ -11,8 +11,8 @@ workflows**.
 It runs locally and keeps original files unchanged. Analysts choose the data to
 review and the checks to apply; ambiguous values remain visible for review.
 
-> **Early alpha:** This README describes **Loan Tape 0.2.1 (alpha)**.
-> See the [0.2.1 changelog](CHANGELOG.md#021---2026-12-03) for this release's changes.
+> **Early alpha:** This checkout includes servicing and pool-review features developed after 0.2.1.
+> See the [unreleased changes](CHANGELOG.md#unreleased) or the [0.2.1 release notes](CHANGELOG.md#021---2026-12-03).
 > Features and coverage are still being developed.
 > Review findings and outputs against the source before use. The project is not
 > bank-approved or a substitute for underwriting, agreement review, or institutional

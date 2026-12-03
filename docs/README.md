@@ -1,8 +1,8 @@
 # Documentation
 
 Start with [Install and run](../README.md#start-here) for your first session.
-Loan Tape 0.2.1 is an alpha release; each guide
-distinguishes current behavior from planned work.
+These guides describe the development checkout, including servicing and pool review.
+See the [unreleased changes](../CHANGELOG.md#unreleased) for additions since 0.2.1.
 
 ## Using the app
 
