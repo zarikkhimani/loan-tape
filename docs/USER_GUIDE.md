@@ -32,16 +32,25 @@ cleanup failures.
 
 ## Setup and launch help
 
-Install Python 3.12 with Tcl/Tk before running setup. Setup needs network access
-the first time. It creates the environment in `.venv/`, installs pinned tooling
-in `.tools/`, and uses `.cache/` for temporary files. It does not install Python
-or change PATH, and no manual environment activation is needed.
-
-If the Windows launcher cannot find Python 3.12, provide its full path:
+On 64-bit Windows, use the Python 3.12 launcher or Python 3.12+ on PATH and run `setup.bat` from the source
+ZIP. On a fresh installation, setup downloads a project-local CPython 3.12.16 with
+Tcl/Tk and verifies its pinned SHA-256 before extracting it under `.local/`.
+Setup creates the application environment in `.venv/` and tooling in `.tools/`.
+To use an existing, trusted CPython 3.12.16 or later 3.12 build with Tcl/Tk, pass
+its executable directly.
 
 ```powershell
 .\setup.bat "C:\path\to\Python312\python.exe"
 ```
+
+For an upgrade, use a fresh source folder alongside the old installation. Keep the
+old folder until setup, launch and your workflow checks pass. If you reuse a
+checkout with older environments, close Loan Tape, move `.tools/` and
+`.venv/` to a backup directory and rerun setup. Recreate any optional
+matching environment. To roll back, close the app and reopen the original source
+folder, or restore the matching source and both saved directories to their original
+paths. Older releases contain a known certificate-trust issue. Use an old
+environment offline while recovering work.
 
 After setup, double-click **start-ui.bat**. To create a desktop shortcut,
 double-click **create-launcher.bat**; recreate it if you move the project.
